@@ -1,0 +1,263 @@
+
+const Admin = require("../models/adminModel");
+const Teacher = require("../models/teacherModel");
+const Student = require("../models/studentModel");
+const Course = require("../models/courseModel");
+const Subject = require("../models/subjectModel");
+
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+
+// REGISTER ADMIN
+const registerAdmin = async (req, res) => {
+    try {
+        const { username, email, password } = req.body;
+
+        if (!username || !email || !password) {
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+        }
+
+        const existingAdmin = await Admin.findOne({
+            $or: [{ username }, { email }]
+        });
+
+        if (existingAdmin) {
+            return res.status(409).json({
+                message: "Admin already exists"
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const admin = await Admin.create({
+            username,
+            email,
+            password: hashedPassword
+        });
+
+        return res.status(201).json({
+            message: "Admin registered successfully",
+            admin: {
+                id: admin._id,
+                username: admin.username,
+                email: admin.email
+            }
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Admin registration failed",
+            error: error.message
+        });
+    }
+};
+
+
+// LOGIN ADMIN
+const loginAdmin = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({
+                message: "Email and password are required"
+            });
+        }
+
+        const admin = await Admin.findOne({ email });
+
+        if (!admin) {
+            return res.status(401).json({
+                message: "Invalid email or password"
+            });
+        }
+
+        const isMatch = await bcrypt.compare(
+            password,
+            admin.password
+        );
+
+        if (!isMatch) {
+            return res.status(401).json({
+                message: "Invalid email or password"
+            });
+        }
+
+        const token = jwt.sign(
+            {
+                id: admin._id,
+                role: "admin"
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        res.cookie("token", token, {
+            httpOnly: true,
+            sameSite: "lax",
+            secure: process.env.NODE_ENV === "production"
+        });
+
+        return res.status(200).json({
+            message: "Admin login successful",
+            admin: {
+                id: admin._id,
+                username: admin.username,
+                email: admin.email
+            }
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Admin login failed",
+            error: error.message
+        });
+    }
+};
+
+
+// ADMIN DASHBOARD
+const adminDashboard = async (req, res) => {
+    try {
+        const admin = await Admin.findById(req.user.id)
+            .select("-password");
+
+        if (!admin) {
+            return res.status(404).json({
+                message: "Admin not found"
+            });
+        }
+
+        const totalTeachers = await Teacher.countDocuments();
+        const totalStudents = await Student.countDocuments();
+        const totalCourses = await Course.countDocuments();
+        const totalSubjects = await Subject.countDocuments();
+
+        return res.status(200).json({
+            message: "Admin dashboard",
+            admin,
+            statistics: {
+                totalTeachers,
+                totalStudents,
+                totalCourses,
+                totalSubjects
+            }
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Dashboard failed",
+            error: error.message
+        });
+    }
+};
+
+
+// GET ALL TEACHERS
+const getAllTeachers = async (req, res) => {
+    try {
+        const teachers = await Teacher.find()
+            .select("-password")
+            .populate("assignedSubjects");
+
+        return res.status(200).json({
+            count: teachers.length,
+            teachers
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Unable to fetch teachers",
+            error: error.message
+        });
+    }
+};
+
+
+// GET ALL STUDENTS
+const getAllStudents = async (req, res) => {
+    try {
+        const students = await Student.find()
+            .select("-password")
+            .populate("course");
+
+        return res.status(200).json({
+            count: students.length,
+            students
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Unable to fetch students",
+            error: error.message
+        });
+    }
+};
+
+
+// GET ALL COURSES
+const getAllCourses = async (req, res) => {
+    try {
+        const courses = await Course.find();
+
+        return res.status(200).json({
+            count: courses.length,
+            courses
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Unable to fetch courses",
+            error: error.message
+        });
+    }
+};
+
+
+// GET ALL SUBJECTS
+const getAllSubjects = async (req, res) => {
+    try {
+        const subjects = await Subject.find()
+            .populate("course")
+            .populate("assignedTeacher", "name email");
+
+        return res.status(200).json({
+            count: subjects.length,
+            subjects
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Unable to fetch subjects",
+            error: error.message
+        });
+    }
+};
+
+
+// ADMIN LOGOUT
+const logoutAdmin = async (req, res) => {
+    res.clearCookie("token", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production"
+    });
+
+    return res.status(200).json({
+        message: "Admin logged out successfully"
+    });
+};
+
+
+module.exports = {
+    registerAdmin,
+    loginAdmin,
+    adminDashboard,
+    getAllTeachers,
+    getAllStudents,
+    getAllCourses,
+    getAllSubjects,
+    logoutAdmin
+};
