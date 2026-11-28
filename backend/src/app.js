@@ -24,10 +24,18 @@ app.use(cookieParser());
 // }));
 
 
+// app.use(cors({
+//     origin: "https://backend2-k9mo.netlify.app",
+//     credentials: true
+// }));
+
 app.use(cors({
-    origin: "https://backend2-k9mo.netlify.app",
+    origin: [
+        "https://backend2-1-bg0s.onrender.com"
+    ],
     credentials: true
 }));
+
 
 // Routes
 app.use("/api/admin", adminRoutes);
