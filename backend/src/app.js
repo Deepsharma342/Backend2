@@ -25,7 +25,7 @@ app.use(cookieParser());
 
 
 app.use(cors({
-    origin: "https://golden-frangipane-4bae1c.netlify.app",
+    origin: "https://backend2-k9mo.netlify.app/",
     credentials: true
 }));
 
