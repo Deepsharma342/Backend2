@@ -9,23 +9,81 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
 // REGISTER ADMIN
+// const registerAdmin = async (req, res) => {
+//     try {
+//         const { username, email, password } = req.body;
+
+//         if (!username || !email || !password) {
+//             return res.status(400).json({
+//                 message: "All fields are required"
+//             });
+//         }
+
+//         const existingAdmin = await Admin.findOne({
+//             $or: [{ username }, { email }]
+//         });
+
+//         if (existingAdmin) {
+//             return res.status(409).json({
+//                 message: "Admin already exists"
+//             });
+//         }
+
+//         const hashedPassword = await bcrypt.hash(password, 10);
+
+//         const admin = await Admin.create({
+//             username,
+//             email,
+//             password: hashedPassword
+//         });
+
+//         return res.status(201).json({
+//             message: "Admin registered successfully",
+//             admin: {
+//                 id: admin._id,
+//                 username: admin.username,
+//                 email: admin.email
+//             }
+//         });
+
+//     } catch (error) {
+//         return res.status(500).json({
+//             message: "Admin registration failed",
+//             error: error.message
+//         });
+//     }
+// };
+
+
+
 const registerAdmin = async (req, res) => {
     try {
+        // Verify private setup key
+        const setupKey = req.headers["x-admin-setup-key"];
+
+        if (
+            !process.env.ADMIN_SETUP_KEY ||
+            setupKey !== process.env.ADMIN_SETUP_KEY
+        ) {
+            return res.status(403).json({
+                message: "Unauthorized admin setup request"
+            });
+        }
+
+        // Allow only the first admin
+        const adminCount = await Admin.countDocuments();
+
+        if (adminCount > 0) {
+            return res.status(403).json({
+                message: "Admin setup is already completed"
+            });
+        }
+
         const { username, email, password } = req.body;
 
         if (!username || !email || !password) {
             return res.status(400).json({
                 message: "All fields are required"
-            });
-        }
-
-        const existingAdmin = await Admin.findOne({
-            $or: [{ username }, { email }]
-        });
-
-        if (existingAdmin) {
-            return res.status(409).json({
-                message: "Admin already exists"
             });
         }
 
@@ -38,7 +96,7 @@ const registerAdmin = async (req, res) => {
         });
 
         return res.status(201).json({
-            message: "Admin registered successfully",
+            message: "First admin registered successfully",
             admin: {
                 id: admin._id,
                 username: admin.username,
@@ -48,11 +106,13 @@ const registerAdmin = async (req, res) => {
 
     } catch (error) {
         return res.status(500).json({
-            message: "Admin registration failed",
+            message: "Admin setup failed",
             error: error.message
         });
     }
 };
+
+
 
 
 // LOGIN ADMIN

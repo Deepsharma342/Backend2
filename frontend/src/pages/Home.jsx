@@ -1,7 +1,22 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 function Home() {
+    const [message, setMessage] = useState("");
+
+    const handleRestrictedRegistration = (role) => {
+        if (role === "admin") {
+            setMessage(
+                "Admin registration is restricted. Only authorized system administrators can create admin accounts."
+            );
+        } else {
+            setMessage(
+                "Teacher registration is restricted. Please contact your university administrator to get your account."
+            );
+        }
+    };
+
     return (
         <div className="min-h-screen bg-white p-4 md:p-8">
             <div className="max-w-7xl mx-auto border border-blue-200 rounded-2xl overflow-hidden">
@@ -50,6 +65,46 @@ function Home() {
                     </div>
 
                 </main>
+
+                {/* Registration Options */}
+                <section className="px-8 pb-10 md:px-12">
+                    <h2 className="text-2xl font-semibold text-blue-700 text-center mb-6">
+                        Create Your Account
+                    </h2>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                        <Link
+                            to="/register"
+                            onClick={() => setMessage("")}
+                            className="text-center bg-blue-600 text-white p-4 rounded-md hover:bg-blue-700"
+                        >
+                            Student Registration
+                        </Link>
+
+                        <button
+                            onClick={() => handleRestrictedRegistration("teacher")}
+                            className="border border-blue-200 text-blue-700 p-4 rounded-md hover:bg-blue-50"
+                        >
+                            Teacher Registration
+                        </button>
+
+                        <button
+                            onClick={() => handleRestrictedRegistration("admin")}
+                            className="border border-blue-200 text-blue-700 p-4 rounded-md hover:bg-blue-50"
+                        >
+                            Admin Registration
+                        </button>
+
+                    </div>
+
+                    {message && (
+                        <div className="mt-5 p-4 bg-red-50 border border-red-200 rounded-md text-red-700 text-center">
+                            {message}
+                        </div>
+                    )}
+                </section>
+
             </div>
         </div>
     );

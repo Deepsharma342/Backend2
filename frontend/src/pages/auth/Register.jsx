@@ -7,17 +7,18 @@ function Register() {
     const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
-    studentId: "",
-    name: "",
-    email: "",
-    password: "",
-    department: "",
-    course: "",
-    semester: 1,
-    enrollmentYear: 2026
-});
+        studentId: "",
+        name: "",
+        email: "",
+        password: "",
+        department: "",
+        course: "",
+        semester: 1,
+        enrollmentYear: 2026
+    });
 
     const [message, setMessage] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
         setFormData({
@@ -29,19 +30,23 @@ function Register() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setMessage("");
+        setLoading(true);
 
         try {
             await API.post("/students/register", {
                 ...formData,
-                semester: Number(formData.semester)
+                semester: Number(formData.semester),
+                enrollmentYear: Number(formData.enrollmentYear)
             });
 
-            alert("Registration successful!");
+            alert("Student registration successful!");
             navigate("/login");
         } catch (error) {
             setMessage(
                 error.response?.data?.message || "Registration failed."
             );
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -58,17 +63,19 @@ function Register() {
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-<div>
-    <label className="block mb-2">Student ID</label>
-    <input
-        name="studentId"
-        value={formData.studentId}
-        onChange={handleChange}
-        placeholder="BCA2026010"
-        required
-        className="w-full border border-blue-100 rounded-md p-3"
-    />
-</div>
+
+                    <div>
+                        <label className="block mb-2">Student ID</label>
+                        <input
+                            name="studentId"
+                            value={formData.studentId}
+                            onChange={handleChange}
+                            placeholder="BCA2026010"
+                            required
+                            className="w-full border border-blue-100 rounded-md p-3"
+                        />
+                    </div>
+
                     <div>
                         <label className="block mb-2">Full Name</label>
                         <input
@@ -108,26 +115,17 @@ function Register() {
                     </div>
 
                     <div>
-                        <label className="block mb-2">Phone</label>
+                        <label className="block mb-2">Department</label>
                         <input
-                            name="phone"
-                            value={formData.phone}
+                            name="department"
+                            value={formData.department}
                             onChange={handleChange}
-                            placeholder="Enter phone number"
+                            placeholder="Computer Science"
+                            required
                             className="w-full border border-blue-100 rounded-md p-3"
                         />
                     </div>
-<div>
-    <label className="block mb-2">Department</label>
-    <input
-        name="department"
-        value={formData.department}
-        onChange={handleChange}
-        placeholder="Computer Science"
-        required
-        className="w-full border border-blue-100 rounded-md p-3"
-    />
-</div>
+
                     <div>
                         <label className="block mb-2">Course</label>
                         <input
@@ -158,18 +156,18 @@ function Register() {
                             ))}
                         </select>
                     </div>
- 
- <div>
-    <label className="block mb-2">Enrollment Year</label>
-    <input
-        type="number"
-        name="enrollmentYear"
-        value={formData.enrollmentYear}
-        onChange={handleChange}
-        required
-        className="w-full border border-blue-100 rounded-md p-3"
-    />
-</div>
+
+                    <div>
+                        <label className="block mb-2">Enrollment Year</label>
+                        <input
+                            type="number"
+                            name="enrollmentYear"
+                            value={formData.enrollmentYear}
+                            onChange={handleChange}
+                            required
+                            className="w-full border border-blue-100 rounded-md p-3"
+                        />
+                    </div>
 
                     {message && (
                         <p className="bg-blue-50 text-blue-700 p-3 rounded">
@@ -179,9 +177,10 @@ function Register() {
 
                     <button
                         type="submit"
-                        className="w-full bg-blue-600 text-white p-3 rounded-md hover:bg-blue-700"
+                        disabled={loading}
+                        className="w-full bg-blue-600 text-white p-3 rounded-md hover:bg-blue-700 disabled:opacity-60"
                     >
-                        Register
+                        {loading ? "Registering..." : "Register as Student"}
                     </button>
 
                 </form>

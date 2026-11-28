@@ -44,7 +44,11 @@ const adminOnly = (req, res, next) => {
 };
 
 // AUTH
-router.post("/register", registerAdmin);
+// router.post("/register", registerAdmin);
+// router.post("/login", loginAdmin);
+
+// AUTH
+router.post("/setup", registerAdmin);
 router.post("/login", loginAdmin);
 
 // PROTECTED ADMIN ROUTES

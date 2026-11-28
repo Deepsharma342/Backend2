@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Home from "./pages/Home";
@@ -35,62 +36,61 @@ import StudentSubjects from "./pages/student/Subjects";
 import SubjectDetails from "./pages/student/SubjectDetails";
 
 function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        {/* Authentication */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+    return (
+        <BrowserRouter>
+            <Routes>
 
-         <Route path="/" element={<Home />} />
-     
+                {/* Public routes */}
+                <Route path="/" element={<Home />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
 
-        {/* Admin */}
-        <Route element={<ProtectedRoute allowedRole="admin" />}>
-          <Route element={<AdminLayout />}>
-            <Route path="/admin/dashboard" element={<AdminDashboard />} />
-            <Route path="/admin/students" element={<AdminStudents />} />
-            <Route path="/admin/teachers" element={<AdminTeachers />} />
-            <Route path="/admin/courses" element={<AdminCourses />} />
-            <Route path="/admin/subjects" element={<AdminSubjects />} />
-            <Route path="/admin/assign-subjects" element={<AssignSubjects />} />
-            <Route path="/admin/attendance" element={<AdminAttendance />} />
-            <Route path="/admin/results" element={<AdminResults />} />
-          </Route>
-        </Route>
+                {/* Admin routes */}
+                <Route element={<ProtectedRoute allowedRole="admin" />}>
+                    <Route element={<AdminLayout />}>
+                        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                        <Route path="/admin/students" element={<AdminStudents />} />
+                        <Route path="/admin/teachers" element={<AdminTeachers />} />
+                        <Route path="/admin/courses" element={<AdminCourses />} />
+                        <Route path="/admin/subjects" element={<AdminSubjects />} />
+                        <Route path="/admin/assign-subjects" element={<AssignSubjects />} />
+                        <Route path="/admin/attendance" element={<AdminAttendance />} />
+                        <Route path="/admin/results" element={<AdminResults />} />
+                    </Route>
+                </Route>
 
-        {/* Teacher */}
-        <Route element={<ProtectedRoute allowedRole="teacher" />}>
-          <Route element={<TeacherLayout />}>
-            <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
-            <Route path="/teacher/subjects" element={<TeacherSubjects />} />
-            <Route path="/teacher/attendance" element={<TeacherAttendance />} />
-            <Route path="/teacher/results" element={<TeacherAddResults />} />
-            <Route path="/teacher/view-results" element={<TeacherResults />} />
-          </Route>
-        </Route>
+                {/* Teacher routes */}
+                <Route element={<ProtectedRoute allowedRole="teacher" />}>
+                    <Route element={<TeacherLayout />}>
+                        <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
+                        <Route path="/teacher/subjects" element={<TeacherSubjects />} />
+                        <Route path="/teacher/attendance" element={<TeacherAttendance />} />
+                        <Route path="/teacher/results" element={<TeacherAddResults />} />
+                        <Route path="/teacher/view-results" element={<TeacherResults />} />
+                    </Route>
+                </Route>
 
-        {/* Student */}
-        <Route element={<ProtectedRoute allowedRole="student" />}>
-          <Route element={<StudentLayout />}>
-            <Route path="/student/dashboard" element={<StudentDashboard />} />
-            <Route path="/student/subjects" element={<StudentSubjects />} />
-            <Route
-              path="/student/subjects/:subjectId"
-              element={<SubjectDetails />}
-            />
-            <Route path="/student/profile" element={<Profile />} />
-            <Route path="/student/results" element={<Results />} />
-            <Route path="/student/attendance" element={<Attendance />} />
-          </Route>
-        </Route>
+                {/* Student routes */}
+                <Route element={<ProtectedRoute allowedRole="student" />}>
+                    <Route element={<StudentLayout />}>
+                        <Route path="/student/dashboard" element={<StudentDashboard />} />
+                        <Route path="/student/subjects" element={<StudentSubjects />} />
+                        <Route
+                            path="/student/subjects/:subjectId"
+                            element={<SubjectDetails />}
+                        />
+                        <Route path="/student/profile" element={<Profile />} />
+                        <Route path="/student/results" element={<Results />} />
+                        <Route path="/student/attendance" element={<Attendance />} />
+                    </Route>
+                </Route>
 
-        {/* Default routes */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes>
-    </BrowserRouter>
-  );
+                {/* Unknown routes */}
+                <Route path="*" element={<Navigate to="/login" replace />} />
+
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
 export default App;
