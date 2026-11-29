@@ -25,6 +25,7 @@ function Dashboard() {
         try {
             const response = await API.get("/admin/dashboard");
             setDashboard(response.data);
+            setError("");
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -41,17 +42,33 @@ function Dashboard() {
 
     // Handle form inputs
     const handleChange = (e) => {
-        setTeacher({
-            ...teacher,
-            [e.target.name]: e.target.value
-        });
+        const { name, value } = e.target;
+
+        setTeacher((prev) => ({
+            ...prev,
+            [name]: name === "id" ? value.toUpperCase() : value
+        }));
+
+        setMessage("");
     };
+
+    // Teacher ID validation
+    const teacherIdRegex = /^TCS\d{3}$/;
+
+    const isTeacherIdValid = teacherIdRegex.test(teacher.id);
 
     // Create teacher
     const handleCreateTeacher = async (e) => {
         e.preventDefault();
 
         setMessage("");
+
+        if (!isTeacherIdValid) {
+            setMessage("Teacher ID must follow TCS101 format.");
+            setMessageType("error");
+            return;
+        }
+
         setCreating(true);
 
         try {
@@ -166,6 +183,7 @@ function Dashboard() {
                     className="mt-5 space-y-4"
                 >
 
+                    {/* Teacher ID */}
                     <div>
                         <label className="block mb-2 font-medium">
                             Teacher ID
@@ -176,12 +194,36 @@ function Dashboard() {
                             name="id"
                             value={teacher.id}
                             onChange={handleChange}
-                            placeholder="Enter teacher ID"
+                            placeholder="TCS101"
+                            maxLength={6}
+                            pattern="TCS[0-9]{3}"
+                            title="Teacher ID must follow TCS101 format"
                             required
-                            className="w-full border border-gray-300 rounded-md p-3 outline-none focus:border-blue-600"
+                            className={`w-full border rounded-md p-3 outline-none focus:border-blue-600 ${
+                                teacher.id && !isTeacherIdValid
+                                    ? "border-red-500"
+                                    : "border-gray-300"
+                            }`}
                         />
+
+                        <p className="text-sm text-gray-500 mt-1">
+                            Format: TCS101, TCS102, TCS103
+                        </p>
+
+                        {teacher.id && !isTeacherIdValid && (
+                            <p className="text-sm text-red-600 mt-1">
+                                Invalid ID. Use TCS followed by exactly 3 digits.
+                            </p>
+                        )}
+
+                        {isTeacherIdValid && (
+                            <p className="text-sm text-green-600 mt-1">
+                                Valid Teacher ID format.
+                            </p>
+                        )}
                     </div>
 
+                    {/* Teacher Name */}
                     <div>
                         <label className="block mb-2 font-medium">
                             Teacher Name
@@ -198,6 +240,7 @@ function Dashboard() {
                         />
                     </div>
 
+                    {/* Department */}
                     <div>
                         <label className="block mb-2 font-medium">
                             Department
@@ -214,6 +257,7 @@ function Dashboard() {
                         />
                     </div>
 
+                    {/* Email */}
                     <div>
                         <label className="block mb-2 font-medium">
                             Email
@@ -230,6 +274,7 @@ function Dashboard() {
                         />
                     </div>
 
+                    {/* Password */}
                     <div>
                         <label className="block mb-2 font-medium">
                             Password
@@ -249,8 +294,8 @@ function Dashboard() {
 
                     <button
                         type="submit"
-                        disabled={creating}
-                        className="bg-blue-700 text-white px-6 py-3 rounded-md hover:bg-blue-800 disabled:opacity-50"
+                        disabled={creating || !isTeacherIdValid}
+                        className="bg-blue-700 text-white px-6 py-3 rounded-md hover:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {creating ? "Creating..." : "Create Teacher"}
                     </button>
@@ -275,9 +320,3 @@ function Dashboard() {
 }
 
 export default Dashboard;
-
-
-
-
-
-
