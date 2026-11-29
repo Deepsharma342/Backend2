@@ -8,57 +8,9 @@ const Subject = require("../models/subjectModel");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
-// REGISTER ADMIN
-// const registerAdmin = async (req, res) => {
-//     try {
-//         const { username, email, password } = req.body;
-
-//         if (!username || !email || !password) {
-//             return res.status(400).json({
-//                 message: "All fields are required"
-//             });
-//         }
-
-//         const existingAdmin = await Admin.findOne({
-//             $or: [{ username }, { email }]
-//         });
-
-//         if (existingAdmin) {
-//             return res.status(409).json({
-//                 message: "Admin already exists"
-//             });
-//         }
-
-//         const hashedPassword = await bcrypt.hash(password, 10);
-
-//         const admin = await Admin.create({
-//             username,
-//             email,
-//             password: hashedPassword
-//         });
-
-//         return res.status(201).json({
-//             message: "Admin registered successfully",
-//             admin: {
-//                 id: admin._id,
-//                 username: admin.username,
-//                 email: admin.email
-//             }
-//         });
-
-//     } catch (error) {
-//         return res.status(500).json({
-//             message: "Admin registration failed",
-//             error: error.message
-//         });
-//     }
-// };
-
-
-
+// REGISTER ADMIN - FIRST ADMIN SETUP
 const registerAdmin = async (req, res) => {
     try {
-        // Verify private setup key
         const setupKey = req.headers["x-admin-setup-key"];
 
         if (
@@ -70,7 +22,6 @@ const registerAdmin = async (req, res) => {
             });
         }
 
-        // Allow only the first admin
         const adminCount = await Admin.countDocuments();
 
         if (adminCount > 0) {
@@ -111,9 +62,6 @@ const registerAdmin = async (req, res) => {
         });
     }
 };
-
-
-
 
 // LOGIN ADMIN
 const loginAdmin = async (req, res) => {
@@ -156,8 +104,9 @@ const loginAdmin = async (req, res) => {
 
         res.cookie("token", token, {
             httpOnly: true,
-            sameSite: "lax",
-            secure: process.env.NODE_ENV === "production"
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            secure: process.env.NODE_ENV === "production",
+            maxAge: 24 * 60 * 60 * 1000
         });
 
         return res.status(200).json({
@@ -170,13 +119,13 @@ const loginAdmin = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Admin login error:", error.message);
+
         return res.status(500).json({
-            message: "Admin login failed",
-            error: error.message
+            message: "Admin login failed"
         });
     }
 };
-
 
 // ADMIN DASHBOARD
 const adminDashboard = async (req, res) => {
@@ -214,7 +163,6 @@ const adminDashboard = async (req, res) => {
     }
 };
 
-
 // GET ALL TEACHERS
 const getAllTeachers = async (req, res) => {
     try {
@@ -234,7 +182,6 @@ const getAllTeachers = async (req, res) => {
         });
     }
 };
-
 
 // GET ALL STUDENTS
 const getAllStudents = async (req, res) => {
@@ -256,7 +203,6 @@ const getAllStudents = async (req, res) => {
     }
 };
 
-
 // GET ALL COURSES
 const getAllCourses = async (req, res) => {
     try {
@@ -274,7 +220,6 @@ const getAllCourses = async (req, res) => {
         });
     }
 };
-
 
 // GET ALL SUBJECTS
 const getAllSubjects = async (req, res) => {
@@ -296,12 +241,11 @@ const getAllSubjects = async (req, res) => {
     }
 };
 
-
 // ADMIN LOGOUT
 const logoutAdmin = async (req, res) => {
     res.clearCookie("token", {
         httpOnly: true,
-        sameSite: "lax",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         secure: process.env.NODE_ENV === "production"
     });
 
@@ -309,7 +253,6 @@ const logoutAdmin = async (req, res) => {
         message: "Admin logged out successfully"
     });
 };
-
 
 module.exports = {
     registerAdmin,
