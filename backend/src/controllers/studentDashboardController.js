@@ -19,11 +19,13 @@ const getStudentDashboard = async (req, res) => {
             });
         }
 
-        // Get subjects for student's semester
-        const subjects = await Subject.find({
-            course: student.course._id,
-            semester: student.semester
-        }).select("subjectCode subjectName credits semester");
+        // Get subjects only if course is assigned
+        const subjects = student.course
+            ? await Subject.find({
+                course: student.course._id,
+                semester: student.semester
+            }).select("subjectCode subjectName credits semester")
+            : [];
 
         // Get attendance records
         const attendanceRecords = await Attendance.find({
@@ -91,7 +93,7 @@ const getStudentDashboard = async (req, res) => {
                 name: student.name,
                 email: student.email,
                 department: student.department,
-                course: student.course,
+                course: student.course || null,
                 semester: student.semester,
                 enrollmentYear: student.enrollmentYear
             },
@@ -137,6 +139,13 @@ const getStudentSubjectDetails = async (req, res) => {
             });
         }
 
+        // Check whether course is assigned
+        if (!student.course) {
+            return res.status(409).json({
+                message: "Your course has not been assigned yet. Please contact the administrator."
+            });
+        }
+
         // Get subject and assigned teacher
         const subject = await Subject.findById(subjectId)
             .populate("assignedTeacher", "id name email department")
@@ -150,6 +159,7 @@ const getStudentSubjectDetails = async (req, res) => {
 
         // Verify subject belongs to student's course and semester
         if (
+            !subject.course ||
             subject.course._id.toString() !== student.course.toString() ||
             subject.semester !== student.semester
         ) {
