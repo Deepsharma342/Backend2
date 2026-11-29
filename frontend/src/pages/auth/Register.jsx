@@ -12,24 +12,45 @@ function Register() {
         email: "",
         password: "",
         department: "",
-        course: "",
         semester: 1,
         enrollmentYear: 2026
     });
 
     const [message, setMessage] = useState("");
+    const [messageType, setMessageType] = useState("");
     const [loading, setLoading] = useState(false);
 
+    // Handle form inputs
     const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
+        const { name, value } = e.target;
+
+        setFormData((prev) => ({
+            ...prev,
+            [name]:
+                name === "studentId"
+                    ? value.toUpperCase()
+                    : value
+        }));
+
+        setMessage("");
     };
 
+    // Student ID validation: BCA2026001
+    const studentIdRegex = /^BCA\d{7}$/;
+    const isStudentIdValid = studentIdRegex.test(formData.studentId);
+
+    // Handle registration
     const handleSubmit = async (e) => {
         e.preventDefault();
+
         setMessage("");
+
+        if (!isStudentIdValid) {
+            setMessage("Invalid Student ID. Format must be BCA2026001.");
+            setMessageType("error");
+            return;
+        }
+
         setLoading(true);
 
         try {
@@ -41,10 +62,14 @@ function Register() {
 
             alert("Student registration successful!");
             navigate("/login");
+
         } catch (error) {
             setMessage(
-                error.response?.data?.message || "Registration failed."
+                error.response?.data?.message ||
+                "Registration failed."
             );
+            setMessageType("error");
+
         } finally {
             setLoading(false);
         }
@@ -64,21 +89,54 @@ function Register() {
 
                 <form onSubmit={handleSubmit} className="space-y-4">
 
+                    {/* Student ID */}
                     <div>
-                        <label className="block mb-2">Student ID</label>
+                        <label className="block mb-2">
+                            Student ID
+                        </label>
+
                         <input
+                            type="text"
                             name="studentId"
                             value={formData.studentId}
                             onChange={handleChange}
-                            placeholder="BCA2026010"
+                            placeholder="BCA2026001"
+                            maxLength={10}
+                            pattern="BCA[0-9]{7}"
+                            title="Student ID must follow BCA2026001 format"
                             required
-                            className="w-full border border-blue-100 rounded-md p-3"
+                            className={`w-full border rounded-md p-3 outline-none focus:border-blue-600 ${
+                                formData.studentId && !isStudentIdValid
+                                    ? "border-red-500"
+                                    : "border-blue-100"
+                            }`}
                         />
+
+                        <p className="text-sm text-gray-500 mt-1">
+                            Format: BCA + Enrollment Year + 3-digit number
+                        </p>
+
+                        {formData.studentId && !isStudentIdValid && (
+                            <p className="text-sm text-red-600 mt-1">
+                                Invalid ID. Example: BCA2026001
+                            </p>
+                        )}
+
+                        {isStudentIdValid && (
+                            <p className="text-sm text-green-600 mt-1">
+                                Valid Student ID format.
+                            </p>
+                        )}
                     </div>
 
+                    {/* Full Name */}
                     <div>
-                        <label className="block mb-2">Full Name</label>
+                        <label className="block mb-2">
+                            Full Name
+                        </label>
+
                         <input
+                            type="text"
                             name="name"
                             value={formData.name}
                             onChange={handleChange}
@@ -88,8 +146,12 @@ function Register() {
                         />
                     </div>
 
+                    {/* Email */}
                     <div>
-                        <label className="block mb-2">Email</label>
+                        <label className="block mb-2">
+                            Email
+                        </label>
+
                         <input
                             type="email"
                             name="email"
@@ -101,8 +163,12 @@ function Register() {
                         />
                     </div>
 
+                    {/* Password */}
                     <div>
-                        <label className="block mb-2">Password</label>
+                        <label className="block mb-2">
+                            Password
+                        </label>
+
                         <input
                             type="password"
                             name="password"
@@ -110,13 +176,19 @@ function Register() {
                             onChange={handleChange}
                             placeholder="Create password"
                             required
+                            minLength={6}
                             className="w-full border border-blue-100 rounded-md p-3"
                         />
                     </div>
 
+                    {/* Department */}
                     <div>
-                        <label className="block mb-2">Department</label>
+                        <label className="block mb-2">
+                            Department
+                        </label>
+
                         <input
+                            type="text"
                             name="department"
                             value={formData.department}
                             onChange={handleChange}
@@ -126,23 +198,12 @@ function Register() {
                         />
                     </div>
 
+                    {/* Semester */}
                     <div>
-                        <label className="block mb-2">Course</label>
-                        <input
-                            name="course"
-                            value={formData.course}
-                            onChange={handleChange}
-                            placeholder="Enter course ID"
-                            required
-                            className="w-full border border-blue-100 rounded-md p-3"
-                        />
-                        <p className="text-sm text-gray-500 mt-1">
-                            Enter your course MongoDB ID for now.
-                        </p>
-                    </div>
+                        <label className="block mb-2">
+                            Semester
+                        </label>
 
-                    <div>
-                        <label className="block mb-2">Semester</label>
                         <select
                             name="semester"
                             value={formData.semester}
@@ -157,8 +218,12 @@ function Register() {
                         </select>
                     </div>
 
+                    {/* Enrollment Year */}
                     <div>
-                        <label className="block mb-2">Enrollment Year</label>
+                        <label className="block mb-2">
+                            Enrollment Year
+                        </label>
+
                         <input
                             type="number"
                             name="enrollmentYear"
@@ -169,16 +234,22 @@ function Register() {
                         />
                     </div>
 
+                    {/* Message */}
                     {message && (
-                        <p className="bg-blue-50 text-blue-700 p-3 rounded">
+                        <p className={`p-3 rounded ${
+                            messageType === "error"
+                                ? "bg-red-50 text-red-700"
+                                : "bg-green-50 text-green-700"
+                        }`}>
                             {message}
                         </p>
                     )}
 
+                    {/* Submit */}
                     <button
                         type="submit"
-                        disabled={loading}
-                        className="w-full bg-blue-600 text-white p-3 rounded-md hover:bg-blue-700 disabled:opacity-60"
+                        disabled={loading || !isStudentIdValid}
+                        className="w-full bg-blue-600 text-white p-3 rounded-md hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                         {loading ? "Registering..." : "Register as Student"}
                     </button>
