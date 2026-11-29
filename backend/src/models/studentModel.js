@@ -8,18 +8,11 @@ const studentSchema = new mongoose.Schema({
         unique: true,
         trim: true,
         uppercase: true,
-         match: [
+        match: [
         /^MMU\d{5}$/,
         "Student ID must follow the format MMU10000"
-    ],
-        validate: {
-            validator: function (value) {
-                return value.slice(3, 7) === String(this.enrollmentYear);
-            },
-            message: "Student ID year must match enrollment year"
-        }
-    },
-
+         ]
+},
     name: {
         type: String,
         required: [true, "Student name is required"],
