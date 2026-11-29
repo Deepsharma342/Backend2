@@ -8,10 +8,10 @@ const studentSchema = new mongoose.Schema({
         unique: true,
         trim: true,
         uppercase: true,
-        match: [
-            /^BCA\d{7}$/,
-            "Student ID must follow the format BCA2026001"
-        ],
+         match: [
+        /^MMU\d{5}$/,
+        "Student ID must follow the format MMU10000"
+    ],
         validate: {
             validator: function (value) {
                 return value.slice(3, 7) === String(this.enrollmentYear);

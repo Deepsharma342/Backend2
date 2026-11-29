@@ -36,7 +36,7 @@ function Register() {
     };
 
     // Student ID validation: BCA2026001
-    const studentIdRegex = /^BCA\d{7}$/;
+    const studentIdRegex = /^MMU\d{5}$/;
     const isStudentIdValid = studentIdRegex.test(formData.studentId);
 
     // Handle registration
@@ -94,7 +94,7 @@ function Register() {
                         <label className="block mb-2">
                             Student ID
                         </label>
-
+{/* 
                         <input
                             type="text"
                             name="studentId"
@@ -111,10 +111,23 @@ function Register() {
                                     : "border-blue-100"
                             }`}
                         />
+                    //   <input */}
+                    <input
 
-                        <p className="text-sm text-gray-500 mt-1">
-                            Format: BCA + Enrollment Year + 3-digit number
-                        </p>
+    type="text"
+    name="studentId"
+    value={formData.studentId}
+    onChange={handleChange}
+    placeholder="MMU10000"
+    maxLength={8}
+    pattern="MMU[0-9]{5}"
+    title="Student ID must follow MMU10000 format"
+    required
+    className="w-full border border-blue-100 rounded-md p-3"
+/>
+                    <p className="text-sm text-gray-500 mt-1">
+                    Format: MMU followed by exactly 5 digits.
+                    </p>
 
                         {formData.studentId && !isStudentIdValid && (
                             <p className="text-sm text-red-600 mt-1">

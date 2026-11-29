@@ -37,7 +37,7 @@ async function registerStudent(req, res) {
         department = department.trim();
 
         // Validate Student ID format
-        const studentIdRegex = /^BCA\d{7}$/;
+        const studentIdRegex = /^MMU\d{5}$/;
 
         if (!studentIdRegex.test(studentId)) {
             return res.status(400).json({
@@ -48,14 +48,12 @@ async function registerStudent(req, res) {
         // Validate enrollment year
         enrollmentYear = Number(enrollmentYear);
 
-        if (
-            !Number.isInteger(enrollmentYear) ||
-            enrollmentYear !== Number(studentId.slice(3, 7))
-        ) {
-            return res.status(400).json({
-                message: 'Enrollment year must match the Student ID'
-            });
-        }
+
+        if (!Number.isInteger(enrollmentYear)) {
+    return res.status(400).json({
+        message: 'Enrollment year must be a valid number'
+    });
+}
 
         // Validate semester
         semester = Number(semester);
