@@ -132,14 +132,31 @@ const createTeacherByAdmin = async (req, res) => {
     try {
         const { id, name, department, email, password } = req.body;
 
+        // 1. Required field validation
         if (!id || !name || !department || !email || !password) {
             return res.status(400).json({
                 message: "All fields are required"
             });
         }
 
+        // 2. Teacher ID format validation
+        const teacherIdRegex = /^TCS\d{3}$/;
+
+        if (!teacherIdRegex.test(id)) {
+            return res.status(400).json({
+                message: "Invalid Teacher ID. Format must be TCS101, TCS102, etc."
+            });
+        }
+
+        // 3. Normalize email
+        const normalizedEmail = email.trim().toLowerCase();
+
+        // 4. Check duplicate ID or email
         const existingTeacher = await Teacher.findOne({
-            $or: [{ id }, { email }]
+            $or: [
+                { id },
+                { email: normalizedEmail }
+            ]
         });
 
         if (existingTeacher) {
@@ -148,13 +165,15 @@ const createTeacherByAdmin = async (req, res) => {
             });
         }
 
+        // 5. Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
+        // 6. Create teacher
         const teacher = await Teacher.create({
             id,
-            name,
-            department,
-            email,
+            name: name.trim(),
+            department: department.trim(),
+            email: normalizedEmail,
             password: hashedPassword
         });
 
@@ -170,6 +189,13 @@ const createTeacherByAdmin = async (req, res) => {
 
     } catch (error) {
         console.error("Create teacher error:", error.message);
+
+        // Handle MongoDB duplicate key errors
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: "Teacher ID or email already exists"
+            });
+        }
 
         return res.status(500).json({
             message: "Unable to create teacher"
