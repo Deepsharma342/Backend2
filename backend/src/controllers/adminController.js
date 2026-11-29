@@ -127,6 +127,56 @@ const loginAdmin = async (req, res) => {
     }
 };
 
+// CREATE TEACHER BY ADMIN
+const createTeacherByAdmin = async (req, res) => {
+    try {
+        const { id, name, department, email, password } = req.body;
+
+        if (!id || !name || !department || !email || !password) {
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+        }
+
+        const existingTeacher = await Teacher.findOne({
+            $or: [{ id }, { email }]
+        });
+
+        if (existingTeacher) {
+            return res.status(409).json({
+                message: "Teacher ID or email already exists"
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const teacher = await Teacher.create({
+            id,
+            name,
+            department,
+            email,
+            password: hashedPassword
+        });
+
+        return res.status(201).json({
+            message: "Teacher created successfully",
+            teacher: {
+                id: teacher.id,
+                name: teacher.name,
+                department: teacher.department,
+                email: teacher.email
+            }
+        });
+
+    } catch (error) {
+        console.error("Create teacher error:", error.message);
+
+        return res.status(500).json({
+            message: "Unable to create teacher"
+        });
+    }
+};
+
 // ADMIN DASHBOARD
 const adminDashboard = async (req, res) => {
     try {
@@ -257,6 +307,7 @@ const logoutAdmin = async (req, res) => {
 module.exports = {
     registerAdmin,
     loginAdmin,
+    createTeacherByAdmin,
     adminDashboard,
     getAllTeachers,
     getAllStudents,

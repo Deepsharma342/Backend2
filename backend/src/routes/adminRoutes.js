@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -5,6 +6,7 @@ const {
     registerAdmin,
     loginAdmin,
     adminDashboard,
+    createTeacherByAdmin,
     getAllTeachers,
     getAllStudents,
     getAllCourses,
@@ -26,9 +28,13 @@ const {
     deleteSubject
 } = require("../controllers/adminAcademicController");
 
-const { publishResult,getAllResults } = require("../controllers/resultController");
+const {
+    publishResult,
+    getAllResults
+} = require("../controllers/resultController");
 
 const authMiddleware = require("../middleware/authMiddleware");
+
 const { getAdminAttendance } =
     require("../controllers/adminAttendanceController");
 
@@ -43,42 +49,44 @@ const adminOnly = (req, res, next) => {
     next();
 };
 
-// AUTH
-// router.post("/register", registerAdmin);
-// router.post("/login", loginAdmin);
-
-// AUTH
+// PUBLIC AUTH ROUTES
 router.post("/setup", registerAdmin);
 router.post("/login", loginAdmin);
 
 // PROTECTED ADMIN ROUTES
 router.use(authMiddleware);
 router.use(adminOnly);
+
+// Attendance
 router.get("/attendance", getAdminAttendance);
+
 // Dashboard
 router.get("/dashboard", adminDashboard);
 
-// View records
+// Teacher management
 router.get("/teachers", getAllTeachers);
-router.get("/students", getAllStudents);
-router.get("/courses", getAllCourses);
-router.get("/subjects", getAllSubjects);
+router.post("/teachers", createTeacherByAdmin);
 
-// Subject assignment
-router.post("/assign-subject", assignSubjectToTeacher);
-router.post("/remove-subject", removeSubjectFromTeacher);
+// Student management
+router.get("/students", getAllStudents);
 
 // Course management
+router.get("/courses", getAllCourses);
 router.post("/courses", createCourse);
 router.put("/courses/:id", updateCourse);
 router.delete("/courses/:id", deleteCourse);
 
 // Subject management
+router.get("/subjects", getAllSubjects);
 router.post("/subjects", createSubject);
 router.put("/subjects/:id", updateSubject);
 router.delete("/subjects/:id", deleteSubject);
 
-// Result publish / unpublish
+// Subject assignment
+router.post("/assign-subject", assignSubjectToTeacher);
+router.post("/remove-subject", removeSubjectFromTeacher);
+
+// Result management
 router.patch("/results/:resultId/publish", publishResult);
 router.get("/results", getAllResults);
 
