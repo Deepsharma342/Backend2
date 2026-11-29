@@ -7,23 +7,88 @@ function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    useEffect(() => {
-        const fetchDashboard = async () => {
-            try {
-                const response = await API.get("/admin/dashboard");
-                setDashboard(response.data);
-            } catch (err) {
-                setError(
-                    err.response?.data?.message ||
-                    "Unable to load admin dashboard."
-                );
-            } finally {
-                setLoading(false);
-            }
-        };
+    // Teacher form state
+    const [teacher, setTeacher] = useState({
+        id: "",
+        name: "",
+        department: "",
+        email: "",
+        password: ""
+    });
 
+    const [message, setMessage] = useState("");
+    const [messageType, setMessageType] = useState("");
+    const [creating, setCreating] = useState(false);
+
+    // Fetch dashboard
+    const fetchDashboard = async () => {
+        try {
+            const response = await API.get("/admin/dashboard");
+            setDashboard(response.data);
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to load admin dashboard."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
         fetchDashboard();
     }, []);
+
+    // Handle form inputs
+    const handleChange = (e) => {
+        setTeacher({
+            ...teacher,
+            [e.target.name]: e.target.value
+        });
+    };
+
+    // Create teacher
+    const handleCreateTeacher = async (e) => {
+        e.preventDefault();
+
+        setMessage("");
+        setCreating(true);
+
+        try {
+            const response = await API.post(
+                "/admin/teachers",
+                teacher
+            );
+
+            setMessage(
+                response.data.message || "Teacher created successfully!"
+            );
+
+            setMessageType("success");
+
+            setTeacher({
+                id: "",
+                name: "",
+                department: "",
+                email: "",
+                password: ""
+            });
+
+            // Refresh dashboard statistics
+            await fetchDashboard();
+
+        } catch (err) {
+            setMessage(
+                err.response?.data?.message ||
+                "Unable to create teacher."
+            );
+
+            setMessageType("error");
+
+        } finally {
+            setCreating(false);
+        }
+    };
 
     if (loading) {
         return <p className="p-6">Loading dashboard...</p>;
@@ -45,6 +110,7 @@ function Dashboard() {
 
     return (
         <div className="p-6">
+
             <h1 className="text-3xl font-bold text-blue-700">
                 Admin Dashboard
             </h1>
@@ -83,6 +149,127 @@ function Dashboard() {
                     </div>
                 ))}
             </div>
+
+            {/* Create Teacher */}
+            <div className="mt-8 border border-blue-100 rounded-lg p-6">
+
+                <h2 className="text-xl font-semibold text-blue-700">
+                    Create Teacher
+                </h2>
+
+                <p className="mt-2 text-sm text-gray-600">
+                    Register a new teacher account.
+                </p>
+
+                <form
+                    onSubmit={handleCreateTeacher}
+                    className="mt-5 space-y-4"
+                >
+
+                    <div>
+                        <label className="block mb-2 font-medium">
+                            Teacher ID
+                        </label>
+
+                        <input
+                            type="text"
+                            name="id"
+                            value={teacher.id}
+                            onChange={handleChange}
+                            placeholder="Enter teacher ID"
+                            required
+                            className="w-full border border-gray-300 rounded-md p-3 outline-none focus:border-blue-600"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block mb-2 font-medium">
+                            Teacher Name
+                        </label>
+
+                        <input
+                            type="text"
+                            name="name"
+                            value={teacher.name}
+                            onChange={handleChange}
+                            placeholder="Enter teacher name"
+                            required
+                            className="w-full border border-gray-300 rounded-md p-3 outline-none focus:border-blue-600"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block mb-2 font-medium">
+                            Department
+                        </label>
+
+                        <input
+                            type="text"
+                            name="department"
+                            value={teacher.department}
+                            onChange={handleChange}
+                            placeholder="Enter department"
+                            required
+                            className="w-full border border-gray-300 rounded-md p-3 outline-none focus:border-blue-600"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block mb-2 font-medium">
+                            Email
+                        </label>
+
+                        <input
+                            type="email"
+                            name="email"
+                            value={teacher.email}
+                            onChange={handleChange}
+                            placeholder="Enter teacher email"
+                            required
+                            className="w-full border border-gray-300 rounded-md p-3 outline-none focus:border-blue-600"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block mb-2 font-medium">
+                            Password
+                        </label>
+
+                        <input
+                            type="password"
+                            name="password"
+                            value={teacher.password}
+                            onChange={handleChange}
+                            placeholder="Create teacher password"
+                            required
+                            minLength={6}
+                            className="w-full border border-gray-300 rounded-md p-3 outline-none focus:border-blue-600"
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={creating}
+                        className="bg-blue-700 text-white px-6 py-3 rounded-md hover:bg-blue-800 disabled:opacity-50"
+                    >
+                        {creating ? "Creating..." : "Create Teacher"}
+                    </button>
+
+                </form>
+
+                {/* Success / Error Message */}
+                {message && (
+                    <p className={`mt-4 font-medium ${
+                        messageType === "success"
+                            ? "text-green-600"
+                            : "text-red-600"
+                    }`}>
+                        {message}
+                    </p>
+                )}
+
+            </div>
+
         </div>
     );
 }
