@@ -1,7 +1,9 @@
+
 const Teacher = require('../models/teacherModel.js');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 
+// REGISTER TEACHER
 async function registerTeacher(req, res) {
     try {
         const { id, name, department, email, password } = req.body;
@@ -32,42 +34,42 @@ async function registerTeacher(req, res) {
             password: hashedPassword
         });
 
-//token
+        const token = jwt.sign(
+            {
+                id: teacher._id,
+                teacherId: teacher.id,
+                role: "teacher"
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
 
-const token = jwt.sign(
-    {
-        id: teacher._id,
-        teacherId: teacher.id,
-        role: "teacher"
-    },
-    process.env.JWT_SECRET
-);
+        res.cookie("teacherToken", token, {
+            httpOnly: true,
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            secure: process.env.NODE_ENV === "production"
+        });
 
-res.cookie("teacherToken", token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production"
-});
+        return res.status(201).json({
+            message: "Teacher registered successfully",
+            teacher: {
+                id: teacher.id,
+                name: teacher.name,
+                department: teacher.department,
+                email: teacher.email
+            }
+        });
 
-return res.status(201).json({
-    message: "Teacher registered successfully",
-    teacher: {
-        id: teacher.id,
-        name: teacher.name,
-        department: teacher.department,
-        email: teacher.email
+    } catch (error) {
+        console.error("Registration error:", error.message);
+
+        return res.status(500).json({
+            message: "Registration failed"
+        });
     }
-});
-
-} catch (error) {
-    console.error("Registration error:", error.message);
-
-    return res.status(500).json({
-        message: "Registration failed"
-    });
-}
 }
 
+// LOGIN TEACHER
 async function loginTeacher(req, res) {
     try {
         const { email, password } = req.body;
@@ -100,22 +102,18 @@ async function loginTeacher(req, res) {
         const token = jwt.sign(
             {
                 id: teacher._id,
-             teacherId: teacher.id,
-             role: "teacher"
+                teacherId: teacher.id,
+                role: "teacher"
             },
-            process.env.JWT_SECRET
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
         );
 
-        // res.cookie('token', token, {
-        //     httpOnly: true,
-        //     sameSite: 'lax'
-        // });
-
         res.cookie("teacherToken", token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production"
-});
+            httpOnly: true,
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            secure: process.env.NODE_ENV === "production"
+        });
 
         return res.status(200).json({
             message: 'Login successful',
@@ -140,7 +138,7 @@ async function loginTeacher(req, res) {
 async function logoutTeacher(req, res) {
     res.clearCookie("teacherToken", {
         httpOnly: true,
-        sameSite: "lax",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         secure: process.env.NODE_ENV === "production"
     });
 
@@ -153,5 +151,4 @@ module.exports = {
     registerTeacher,
     loginTeacher,
     logoutTeacher
-
 };
