@@ -130,7 +130,7 @@ const loginAdmin = async (req, res) => {
 // CREATE TEACHER BY ADMIN
 const createTeacherByAdmin = async (req, res) => {
     try {
-        const { id, name, department, email, password } = req.body;
+        const {name, department, email, password } = req.body;
 
         // 1. Required field validation
         if (!id || !name || !department || !email || !password) {
@@ -140,7 +140,7 @@ const createTeacherByAdmin = async (req, res) => {
         }
 
         // 2. Teacher ID format validation
-        const teacherIdRegex = /^TCS\d{3}$/;
+        // const teacherIdRegex = /^TCS\d{3}$/;
 
         if (!teacherIdRegex.test(id)) {
             return res.status(400).json({

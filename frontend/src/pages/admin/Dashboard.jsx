@@ -9,7 +9,6 @@ function Dashboard() {
 
     // Teacher form state
     const [teacher, setTeacher] = useState({
-        id: "",
         name: "",
         department: "",
         email: "",
@@ -188,23 +187,7 @@ function Dashboard() {
                         <label className="block mb-2 font-medium">
                             Teacher ID
                         </label>
-
-                        <input
-                            type="text"
-                            name="id"
-                            value={teacher.id}
-                            onChange={handleChange}
-                            placeholder="TCS101"
-                            maxLength={6}
-                            pattern="TCS[0-9]{3}"
-                            title="Teacher ID must follow TCS101 format"
-                            required
-                            className={`w-full border rounded-md p-3 outline-none focus:border-blue-600 ${
-                                teacher.id && !isTeacherIdValid
-                                    ? "border-red-500"
-                                    : "border-gray-300"
-                            }`}
-                        />
+//id input deleted from here
 
                         <p className="text-sm text-gray-500 mt-1">
                             Format: TCS101, TCS102, TCS103
