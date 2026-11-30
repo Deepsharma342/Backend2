@@ -148,8 +148,17 @@ const createTeacherByAdmin = async (req, res) => {
             });
         }
 
-        // 3. Normalize email
-        const normalizedEmail = email.trim().toLowerCase();
+// 3. Normalize email
+const normalizedEmail = email.trim().toLowerCase();
+
+// 4. Validate Gmail address
+const emailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+
+if (!emailRegex.test(normalizedEmail)) {
+    return res.status(400).json({
+        message: "Please enter a valid Gmail address"
+    });
+}
 
         // 4. Check duplicate ID or email
         const existingTeacher = await Teacher.findOne({

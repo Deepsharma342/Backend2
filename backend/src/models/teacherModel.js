@@ -10,7 +10,7 @@ const teacherSchema = new mongoose.Schema({
         match: [
             /^TCS\d{3}$/,
             "Teacher ID must follow the format TCS101"
-        ]
+        ],
     },
 
     name: {
@@ -30,7 +30,11 @@ const teacherSchema = new mongoose.Schema({
         required: [true, "Email is required"],
         unique: true,
         trim: true,
-        lowercase: true
+        lowercase: true,
+        match: [
+        /^[a-zA-Z0-9._%+-]+@gmail\.com$/,
+        "Please enter a valid Gmail address"
+    ]
     },
 
     password: {
